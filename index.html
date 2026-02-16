@@ -1,0 +1,1265 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SF Edulocity | All-in-One Education</title>
+    <script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <script>
+        window.MathJax = {
+            tex: { inlineMath: [['$', '$'], ['\\(', '\\)']] },
+            svg: { fontCache: 'global' }
+        };
+    </script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@300;400;600;700&family=Inter:wght@300;400;600&family=Dancing+Script:wght@700&display=swap" rel="stylesheet">
+    <style>
+        :root { --primary: #1e40af; --secondary: #10b981; }
+        body { font-family: 'Inter', 'Hind Siliguri', sans-serif; background: #f1f5f9; overflow-x: hidden; }
+        .kalpurush { font-family: 'Hind Siliguri', sans-serif; }
+        .glass { background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(10px); border-bottom: 1px solid rgba(0,0,0,0.05); }
+        .view { display: none; animation: fadeIn 0.3s ease-in-out; }
+        .view.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        .grade-btn.active { background-color: #1e40af !important; color: white !important; transform: scale(1.05); }
+        .card-shadow { box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06); }
+        #certificate-overlay { width: 800px; height: 560px; background: white; position: fixed; left: -5000px; top: 0; }
+        .cert-border { border: 20px solid #1e40af; height: 100%; width: 100%; padding: 40px; position: relative; box-sizing: border-box; background-image: radial-gradient(circle at 50% 50%, #ffffff 0%, #f0f4ff 100%); }
+        .toast { position: fixed; bottom: 20px; right: 20px; background: #10b981; color: white; padding: 12px 24px; border-radius: 12px; z-index: 1000; display: none; box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1); }
+        .course-card-enhanced { background: linear-gradient(145deg, #ffffff, #f0f7ff); border: 1px solid #e2e8f0; transition: all 0.3s ease; }
+        .course-card-enhanced:hover { transform: translateY(-5px); box-shadow: 0 20px 25px -5px rgba(59, 130, 246, 0.1); border-color: #3b82f6; }
+        
+        .accordion-content { max-height: 0; overflow: hidden; transition: max-height 0.3s ease-out; }
+        .accordion-content.open { max-height: 800px; overflow-y: auto; }
+    </style>
+</head>
+<body>
+
+    <div id="toast" class="toast">অ্যাকশন সফল হয়েছে! ✅</div>
+
+    <nav class="glass sticky top-0 z-50 px-4 py-3 flex justify-between items-center">
+        <div class="flex items-center gap-2 cursor-pointer" onclick="navigate('home')">
+            <div class="h-9 w-9 bg-blue-600 rounded-xl flex items-center justify-center text-white font-bold shadow-lg">SF</div>
+            <span class="text-xl font-bold text-slate-800 tracking-tight">SF<span class="text-blue-600"> Edulocity</span></span>
+        </div>
+        <div class="flex gap-2 items-center">
+            <div id="auth-buttons" class="flex gap-1 md:gap-2">
+                <button onclick="navigate('login-student')" class="text-[10px] md:text-xs bg-blue-600 text-white px-3 py-1.5 rounded-full font-semibold shadow-md">Student</button>
+                <button onclick="navigate('login-admin')" class="text-[10px] md:text-xs bg-white px-3 py-1.5 rounded-full border border-slate-200 font-semibold shadow-sm">Admin</button>
+                <button onclick="navigate('login-teacher')" class="text-[10px] md:text-xs bg-white px-3 py-1.5 rounded-full border border-slate-200 font-semibold shadow-sm">Teacher</button>
+            </div>
+            <button id="logout-btn" onclick="logout()" class="hidden bg-red-500 text-white px-3 py-1.5 rounded-full text-xs font-bold">Logout</button>
+        </div>
+    </nav>
+
+    <div class="container mx-auto p-4 md:p-6 lg:max-w-6xl">
+
+        <section id="view-home" class="view active">
+            <div class="text-center py-6">
+                <h1 class="text-3xl md:text-5xl font-extrabold text-slate-900 mb-3 kalpurush tracking-tight">শিখুন আগামীর জন্য</h1>
+                <p class="text-slate-500 max-w-xl mx-auto text-sm md:text-lg mb-6">মানসম্মত শিক্ষা এখন আপনার হাতের মুঠোয়।</p>
+                
+                <div class="max-w-md mx-auto mb-6">
+                    <input type="text" id="home-search" onkeyup="renderHome()" placeholder="🔍 কোর্স খুঁজুন..." class="w-full p-4 rounded-2xl border-none ring-1 ring-slate-200 focus:ring-2 focus:ring-blue-500 shadow-sm outline-none">
+                </div>
+            </div>
+
+            <div class="flex overflow-x-auto gap-2 py-4 mb-6 no-scrollbar">
+                <button onclick="filterGrade('all', this)" class="grade-btn active bg-white px-5 py-2 rounded-full border text-sm font-semibold whitespace-nowrap transition-all">All</button>
+                <button onclick="filterGrade('9', this)" class="grade-btn bg-white px-5 py-2 rounded-full border text-sm font-semibold whitespace-nowrap transition-all">Class 9</button>
+                <button onclick="filterGrade('10', this)" class="grade-btn bg-white px-5 py-2 rounded-full border text-sm font-semibold whitespace-nowrap transition-all">Class 10</button>
+                <button onclick="filterGrade('11', this)" class="grade-btn bg-white px-5 py-2 rounded-full border text-sm font-semibold whitespace-nowrap transition-all">Class 11</button>
+                <button onclick="filterGrade('12', this)" class="grade-btn bg-white px-5 py-2 rounded-full border text-sm font-semibold whitespace-nowrap transition-all">Class 12</button>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <div class="lg:col-span-2 space-y-6">
+                    <h3 class="text-xl font-bold flex items-center gap-2"><span class="w-1.5 h-6 bg-blue-600 rounded-full"></span>কোর্সসমূহ</h3>
+                    <div id="course-container" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+                </div>
+                <div class="space-y-6">
+                    <h3 class="text-xl font-bold flex items-center gap-2"><span class="w-1.5 h-6 bg-green-500 rounded-full"></span>নোটিশ বোর্ড</h3>
+                    <div id="notice-container" class="space-y-2"></div>
+                    <h3 class="text-xl font-bold flex items-center gap-2"><span class="w-1.5 h-6 bg-red-500 rounded-full"></span>ফ্রি এক্সাম</h3>
+                    <div id="free-exam-container" class="space-y-3"></div>
+                </div>
+            </div>
+        </section>
+
+        <section id="view-enroll-form" class="view max-w-md mx-auto bg-white p-6 rounded-3xl shadow-2xl border border-slate-100">
+            <h2 class="text-2xl font-bold mb-6 text-center text-blue-800">ভর্তি ফরম</h2>
+            <div class="space-y-4">
+                <input type="text" id="en-name" placeholder="আপনার পূর্ণ নাম" class="w-full p-3 bg-slate-50 border-0 rounded-xl outline-none ring-1 ring-slate-200 focus:ring-2 focus:ring-blue-500">
+                <input type="text" id="en-phone" placeholder="ফোন নম্বর" class="w-full p-3 bg-slate-50 border-0 rounded-xl outline-none ring-1 ring-slate-200 focus:ring-2 focus:ring-blue-500">
+                <input type="text" id="en-college" placeholder="প্রতিষ্ঠানের নাম" class="w-full p-3 bg-slate-50 border-0 rounded-xl outline-none ring-1 ring-slate-200 focus:ring-2 focus:ring-blue-500">
+                <select id="en-dept" class="w-full p-3 bg-slate-50 border-0 rounded-xl outline-none ring-1 ring-slate-200 focus:ring-2 focus:ring-blue-500">
+                    <option value="">বিভাগ নির্বাচন করুন</option>
+                    <option value="Science">বিজ্ঞান</option>
+                    <option value="Arts">মানবিক</option>
+                    <option value="Commerce">ব্যবসায় শিক্ষা</option>
+                </select>
+                <input type="text" id="en-course" class="w-full p-3 border-0 rounded-xl bg-slate-100 text-slate-500 font-bold" readonly>
+                <input type="text" id="en-trx" placeholder="বিকাশ/নগদ Transaction ID" class="w-full p-3 bg-slate-50 border-0 rounded-xl outline-none ring-1 ring-slate-200 focus:ring-2 focus:ring-blue-500">
+                <button id="enroll-btn" onclick="submitEnroll()" class="w-full bg-blue-600 text-white py-4 rounded-xl font-bold shadow-lg shadow-blue-200 hover:bg-blue-700 active:scale-95 transition">আবেদন জমা দিন</button>
+                <button onclick="navigate('home')" class="w-full text-slate-400 text-sm font-semibold">ফিরে যান</button>
+            </div>
+        </section>
+
+        <section id="view-login-student" class="view max-w-md mx-auto bg-white p-8 rounded-3xl shadow-2xl mt-10">
+            <div class="text-center mb-6">
+                <div class="w-16 h-16 bg-blue-100 text-blue-600 rounded-2xl flex items-center justify-center mx-auto mb-4 text-2xl">👤</div>
+                <h2 class="text-2xl font-bold">Student Login</h2>
+            </div>
+            <input type="text" id="std-phone" placeholder="ফোন নম্বর" class="w-full mb-4 p-3 bg-slate-50 rounded-xl outline-none ring-1 ring-slate-200 focus:ring-2 focus:ring-blue-500">
+            <input type="password" id="std-pass" placeholder="পাসওয়ার্ড" class="w-full mb-6 p-3 bg-slate-50 rounded-xl outline-none ring-1 ring-slate-200 focus:ring-2 focus:ring-blue-500">
+            <button onclick="authStudent()" class="w-full bg-blue-600 text-white py-4 rounded-xl font-bold shadow-lg">লগইন করুন</button>
+            <p class="text-center mt-6 text-xs text-slate-400">পাসওয়ার্ডের জন্য এডমিনের সাথে যোগাযোগ করুন।</p>
+        </section>
+
+        <section id="view-student-dash" class="view max-w-4xl mx-auto space-y-6">
+            <div class="bg-white p-6 rounded-3xl shadow-xl border border-blue-50">
+                <div id="std-profile-info" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+                <div class="mt-4 grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div class="p-4 bg-yellow-50 rounded-2xl border border-yellow-100">
+                        <label class="text-[10px] font-bold text-yellow-700 uppercase">আমার একটিভ কোর্স সুইচ করুন:</label>
+                        <select id="course-switcher" onchange="switchActiveCourse(this.value)" class="w-full mt-1 p-2 bg-white border rounded-xl font-bold text-blue-800 outline-none"></select>
+                    </div>
+                    <div class="p-4 bg-indigo-50 rounded-2xl border border-indigo-100">
+                        <label class="text-[10px] font-bold text-indigo-700 uppercase">পাসওয়ার্ড পরিবর্তন করুন:</label>
+                        <div class="flex gap-2 mt-1">
+                            <input type="password" id="change-old-pass" placeholder="পুরাতন পাসওয়ার্ড" class="w-full p-2 text-[10px] rounded-lg border">
+                            <input type="password" id="change-new-pass" placeholder="নতুন পাসওয়ার্ড" class="w-full p-2 text-[10px] rounded-lg border">
+                            <button onclick="changeStudentPassword()" class="bg-indigo-600 text-white px-3 rounded-lg text-[10px] font-bold">সেভ</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div class="bg-white p-6 rounded-3xl shadow-lg border-t-4 border-indigo-500">
+                    <h3 class="font-bold text-lg mb-3 flex items-center gap-2">📸 সমস্যার ছবি পাঠান</h3>
+                    <div class="flex flex-col gap-3">
+                        <input type="text" id="problem-img-url" placeholder="ইমেজ লিঙ্ক দিন (যেমন: ImgBB লিঙ্ক)" class="w-full p-3 bg-slate-50 rounded-xl outline-none ring-1 ring-slate-200">
+                        <button onclick="submitProblemPhoto()" class="w-full bg-indigo-600 text-white py-3.5 rounded-xl font-bold shadow-md hover:bg-indigo-700 transition">পাঠান</button>
+                    </div>
+                    <p class="text-[10px] text-slate-400 mt-2">* যেকোনো ফ্রি ইমেজ হোস্টিং সাইটে ছবি আপলোড করে তার লিঙ্ক এখানে দিন।</p>
+                </div>
+
+                <div class="bg-white p-6 rounded-3xl shadow-lg border-t-4 border-teal-500">
+                    <h3 class="font-bold text-lg mb-3 flex items-center gap-2">💬 টিচারকে কিছু জিজ্ঞাসা করুন</h3>
+                    <div class="flex flex-col gap-3">
+                        <select id="std-msg-target" class="w-full p-3 bg-slate-50 rounded-xl outline-none ring-1 ring-slate-200 font-semibold text-slate-700">
+                            </select>
+                        <textarea id="std-msg-text" placeholder="আপনার প্রশ্নটি এখানে লিখুন..." class="w-full p-3 bg-slate-50 rounded-xl outline-none ring-1 ring-slate-200 h-20 resize-none"></textarea>
+                        <button onclick="submitStudentMessage()" class="w-full bg-teal-600 text-white py-3.5 rounded-xl font-bold shadow-md hover:bg-teal-700 transition">মেসেজ পাঠান</button>
+                    </div>
+                    <div id="student-message-history" class="mt-4 space-y-3 max-h-40 overflow-y-auto"></div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div class="bg-white p-6 rounded-3xl shadow-lg border-t-4 border-yellow-400">
+                    <h3 class="font-bold text-lg mb-3 flex items-center gap-2">📅 ক্লাস ও রুটিন</h3>
+                    <p id="std-course-schedule" class="text-slate-600 text-sm bg-slate-50 p-4 rounded-2xl mb-4"></p>
+                    <div id="live-class-area"></div>
+                    <div class="mt-4">
+                        <button onclick="toggleAccordion('std-recorded-accordion')" class="w-full flex justify-between items-center bg-blue-100 p-3 rounded-xl font-bold text-sm text-blue-800 shadow-sm">
+                            <span>📽️ রেকর্ড ক্লাস সমূহ</span>
+                            <span id="std-recorded-accordion-icon">▼</span>
+                        </button>
+                        <div id="std-recorded-accordion" class="accordion-content space-y-2 mt-2">
+                            <input type="text" id="std-record-search" onkeyup="renderStudentRecordedClasses()" placeholder="রেকর্ড ক্লাস খুঁজুন..." class="w-full p-2 text-xs border rounded-lg mb-2 outline-none focus:ring-1 focus:ring-blue-400">
+                            <div id="std-recorded-classes" class="p-1 space-y-2"></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="bg-blue-900 text-white p-6 rounded-3xl shadow-xl">
+                    <h3 class="font-bold text-lg mb-3 flex items-center gap-2">📝 প্রিমিয়াম এক্সাম</h3>
+                    <input type="text" id="std-exam-search" onkeyup="renderStudentDash()" placeholder="এক্সাম খুঁজুন..." class="w-full p-2 mb-3 bg-blue-800/50 text-white text-xs border border-blue-700 rounded-lg outline-none placeholder:text-blue-300">
+                    <div id="std-paid-exams" class="space-y-3"></div>
+                </div>
+            </div>
+            <div class="bg-white p-6 rounded-3xl shadow-lg border-t-4 border-blue-500">
+                <h3 class="font-bold text-lg mb-4 flex items-center gap-2">📣 কোর্সের বিশেষ নোটিশ</h3>
+                <div id="std-course-notices" class="space-y-2"></div>
+            </div>
+            <div class="bg-white p-6 rounded-3xl shadow-lg">
+                <h3 class="font-bold text-lg mb-4">আমার ফলাফল</h3>
+                <div id="std-my-results" class="grid gap-3"></div>
+            </div>
+        </section>
+
+        <section id="view-login-admin" class="view max-w-md mx-auto bg-white p-8 rounded-3xl shadow-2xl mt-10">
+            <h2 class="text-2xl font-bold mb-6 text-center">Admin Access</h2>
+            <input type="text" id="admin-phone" placeholder="Phone" class="w-full mb-4 p-3 bg-slate-50 rounded-xl outline-none ring-1 ring-slate-200">
+            <input type="password" id="admin-pass" placeholder="Password" class="w-full mb-6 p-3 bg-slate-50 rounded-xl outline-none ring-1 ring-slate-200">
+            <button onclick="authAdmin()" class="w-full bg-slate-900 text-white py-4 rounded-xl font-bold">Control Panel</button>
+        </section>
+
+        <section id="view-login-teacher" class="view max-w-md mx-auto bg-white p-8 rounded-3xl shadow-2xl mt-10">
+            <h2 class="text-2xl font-bold mb-6 text-center">Teacher Login</h2>
+            <input type="text" id="teacher-login-id" placeholder="Name" class="w-full mb-4 p-3 bg-slate-50 rounded-xl outline-none ring-1 ring-slate-200">
+            <input type="password" id="teacher-pass" placeholder="Password" class="w-full mb-6 p-3 bg-slate-50 rounded-xl outline-none ring-1 ring-slate-200">
+            <button onclick="authTeacher()" class="w-full bg-blue-700 text-white py-4 rounded-xl font-bold">Dashboard</button>
+        </section>
+
+        <section id="view-admin-dash" class="view">
+            <div class="flex flex-col md:flex-row gap-6">
+                <div class="md:w-64 space-y-2 bg-white p-4 rounded-3xl shadow-md h-fit">
+                    <button onclick="switchAdminSubView('teachers')" class="w-full text-left p-3 hover:bg-blue-50 rounded-xl font-bold transition">Manage Teachers</button>
+                    <button onclick="switchAdminSubView('courses')" class="w-full text-left p-3 hover:bg-blue-50 rounded-xl transition">Courses</button>
+                    <button onclick="switchAdminSubView('enrolls')" class="w-full text-left p-3 hover:bg-blue-50 rounded-xl transition">Enrolls & Students</button>
+                    <button onclick="switchAdminSubView('results')" class="w-full text-left p-3 hover:bg-blue-50 rounded-xl transition">Results</button>
+                    <button onclick="switchAdminSubView('messages')" class="w-full text-left p-3 hover:bg-blue-50 rounded-xl transition">All Messages</button>
+                    <button onclick="switchAdminSubView('settings')" class="w-full text-left p-3 text-red-600 rounded-xl border-t mt-2 pt-4 transition">Settings</button>
+                </div>
+                <div id="admin-content-area" class="flex-1 bg-white p-6 rounded-3xl shadow-md"></div>
+            </div>
+        </section>
+
+        <section id="view-teacher-dash" class="view">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                <div class="bg-white p-6 rounded-3xl shadow-xl">
+                    <h3 class="text-xl font-bold mb-4">প্রশ্নপত্র তৈরি/এডিট করুন</h3>
+                    <div class="space-y-4">
+                        <input type="hidden" id="editing-exam-id" value="">
+                        <input type="text" id="q-title" placeholder="পরীক্ষার নাম" class="w-full p-3 bg-slate-50 rounded-xl outline-none ring-1 ring-slate-200">
+                        <div class="flex gap-2">
+                            <select id="q-type" onchange="toggleCourseSelection()" class="flex-1 p-3 bg-slate-50 rounded-xl outline-none ring-1 ring-slate-200">
+                                <option value="free">ফ্রি (সকলের জন্য)</option>
+                                <option value="paid">পেইড (নির্দিষ্ট কোর্স)</option>
+                            </select>
+                            <select id="q-target-course" class="hidden flex-1 p-3 bg-blue-50 rounded-xl outline-none ring-1 ring-blue-200 font-semibold"></select>
+                        </div>
+                        <div class="flex flex-wrap gap-2">
+                            <input type="number" id="q-time" placeholder="মিনিট" class="flex-1 min-w-[100px] p-3 bg-slate-50 rounded-xl outline-none ring-1 ring-slate-200">
+                            <input type="number" id="q-marks" placeholder="প্রতি প্রশ্নের মান" class="flex-1 min-w-[100px] p-3 bg-slate-50 rounded-xl outline-none ring-1 ring-slate-200" value="5">
+                            <input type="number" step="0.01" id="q-negative" placeholder="ভুল উত্তরের মাইনাস" class="flex-1 min-w-[100px] p-3 bg-red-50 rounded-xl outline-none ring-1 ring-red-200">
+                        </div>
+                        <div id="question-inputs" class="p-4 bg-blue-50 rounded-2xl border border-blue-100 space-y-3">
+                            <input type="text" id="q-text" placeholder="প্রশ্নটি লিখুন (যেমন: $x^2$)" class="w-full p-3 bg-white rounded-xl outline-none">
+                            <div class="grid grid-cols-2 gap-2">
+                                <input type="text" id="opt-0" placeholder="ক" class="p-2 bg-white rounded-lg text-sm">
+                                <input type="text" id="opt-1" placeholder="খ" class="p-2 bg-white rounded-lg text-sm">
+                                <input type="text" id="opt-2" placeholder="গ" class="p-2 bg-white rounded-lg text-sm">
+                                <input type="text" id="opt-3" placeholder="ঘ" class="p-2 bg-white rounded-lg text-sm">
+                            </div>
+                            <select id="q-correct" class="w-full p-2 bg-white rounded-lg text-sm">
+                                <option value="0">ক সঠিক</option><option value="1">খ সঠিক</option><option value="2">গ সঠিক</option><option value="3">ঘ সঠিক</option>
+                            </select>
+                        </div>
+                        <button onclick="addQuestionToDraft()" class="w-full bg-blue-100 text-blue-700 py-3 rounded-xl font-bold hover:bg-blue-200 transition">+ প্রশ্ন যোগ করুন</button>
+                        <div id="draft-container" class="space-y-2 mt-4 max-h-40 overflow-y-auto"></div>
+                        <button id="publish-btn" onclick="publishExam()" class="w-full bg-blue-600 text-white py-4 rounded-xl font-bold shadow-lg mt-4">পরীক্ষাটি পাবলিশ করুন</button>
+                        <button id="cancel-edit-btn" onclick="clearExamForm()" class="hidden w-full bg-slate-400 text-white py-2 rounded-xl font-bold mt-2">এডিট বাতিল করুন</button>
+                    </div>
+                    <hr class="my-8">
+                    <h3 class="text-xl font-bold mb-4">পাবলিশ করা এক্সামসমূহ</h3>
+                    <input type="text" id="teacher-exam-search" onkeyup="renderTeacherExamList()" placeholder="এক্সাম খুঁজুন..." class="w-full p-3 bg-slate-50 rounded-xl mb-4 outline-none ring-1 ring-slate-200">
+                    <div id="teacher-exam-list" class="space-y-3"></div>
+                </div>
+
+                <div class="space-y-6">
+                    <div class="bg-white p-6 rounded-3xl shadow-xl border-t-4 border-blue-600">
+                        <button onclick="toggleAccordion('teacher-recorded-accordion')" class="w-full flex justify-between items-center bg-blue-600 p-4 rounded-xl font-bold text-white shadow-lg">
+                            <span>📽️ রেকর্ড ক্লাস ম্যানেজমেন্ট</span>
+                            <span id="teacher-recorded-accordion-icon">▼</span>
+                        </button>
+                        
+                        <div id="teacher-recorded-accordion" class="accordion-content space-y-3 mt-3">
+                            <select id="record-course-select" onchange="renderTeacherRecordList()" class="w-full p-3 bg-slate-50 rounded-xl mb-3 outline-none ring-1 ring-slate-200 font-bold text-blue-700"></select>
+                            
+                            <input type="text" id="teacher-record-search" onkeyup="renderTeacherRecordList()" placeholder="রেকর্ড করা ক্লাস খুঁজুন..." class="w-full p-3 bg-slate-50 rounded-xl mb-3 outline-none ring-1 ring-slate-200">
+                            
+                            <div class="p-4 bg-slate-50 rounded-2xl border mb-4">
+                                <input type="text" id="record-title" placeholder="ক্লাসের নাম (যেমন: গতিবিদ্যা লেকচার-০১)" class="w-full p-3 bg-white rounded-xl mb-3 outline-none ring-1 ring-slate-200">
+                                <input type="text" id="record-link" placeholder="গুগল ড্রাইভ লিংক" class="w-full p-3 bg-white rounded-xl mb-3 outline-none ring-1 ring-slate-200">
+                                <button onclick="addRecordedClass()" class="w-full bg-blue-600 text-white py-3 rounded-xl font-bold shadow-lg shadow-blue-200">লিংক যুক্ত করুন</button>
+                            </div>
+                            <div id="teacher-record-list" class="space-y-2 p-1"></div>
+                        </div>
+                    </div>
+
+                    <div class="bg-white p-6 rounded-3xl shadow-xl border-t-4 border-indigo-600">
+                        <h3 class="text-xl font-bold mb-4">ছাত্রদের সমস্যা (ছবি লিঙ্ক)</h3>
+                        <div id="teacher-problem-list" class="space-y-3 max-h-64 overflow-y-auto"></div>
+                    </div>
+
+                    <div class="bg-white p-6 rounded-3xl shadow-xl border-t-4 border-teal-600">
+                        <h3 class="text-xl font-bold mb-4">ছাত্রদের মেসেজ/প্রশ্ন</h3>
+                        <div id="teacher-message-list" class="space-y-3 max-h-64 overflow-y-auto text-xs"></div>
+                    </div>
+
+                    <div class="bg-white p-6 rounded-3xl shadow-xl">
+                        <h3 class="text-xl font-bold mb-4">লাইভ ক্লাস ম্যানেজমেন্ট</h3>
+                        <select id="live-course-select" class="w-full p-3 bg-slate-50 rounded-xl mb-3 outline-none ring-1 ring-slate-200"></select>
+                        <input type="text" id="live-link" placeholder="Google Meet/Zoom Link" class="w-full p-3 bg-slate-50 rounded-xl mb-3 outline-none ring-1 ring-slate-200">
+                        <div class="grid grid-cols-2 gap-2">
+                            <button onclick="updateLiveLink()" class="bg-indigo-600 text-white py-3 rounded-xl font-bold">লিংক দিন</button>
+                            <button onclick="deleteLiveLink()" class="bg-red-500 text-white py-3 rounded-xl font-bold">লিংক ডিলিট</button>
+                        </div>
+                    </div>
+                    <div class="bg-white p-6 rounded-3xl shadow-xl">
+                        <h3 class="text-xl font-bold mb-4">নোটিশ ম্যানেজমেন্ট</h3>
+                        <select id="notice-type" onchange="toggleNoticeCourse()" class="w-full p-3 bg-slate-50 rounded-xl mb-3 outline-none ring-1 ring-slate-200">
+                            <option value="free">সকলের জন্য (ফ্রি)</option>
+                            <option value="paid">পেইড (কোর্স ভিত্তিক)</option>
+                        </select>
+                        <select id="notice-target-course" class="hidden w-full p-3 bg-blue-50 rounded-xl mb-3 outline-none ring-1 ring-blue-200 font-semibold"></select>
+                        <textarea id="notice-msg" placeholder="নতুন নোটিশ লিখুন..." class="w-full p-3 bg-slate-50 rounded-xl mb-4 h-24 outline-none ring-1 ring-slate-200"></textarea>
+                        <button onclick="postNotice()" class="w-full bg-green-600 text-white py-3 rounded-xl font-bold mb-4">নোটিশ পোস্ট করুন</button>
+                        <div id="teacher-notice-list" class="space-y-2 text-sm"></div>
+                    </div>
+                    <div class="bg-white p-6 rounded-3xl shadow-xl">
+                        <h3 class="text-xl font-bold mb-4">আমার বিষয়ের ফলাফল (কোর্স ভিত্তিক)</h3>
+                        <div id="teacher-results-list" class="space-y-4"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="view-exam" class="view max-w-2xl mx-auto">
+            <div class="bg-white p-4 md:p-6 rounded-3xl shadow-2xl border sticky top-16 z-40 mb-6 flex justify-between items-center">
+                <h2 id="active-exam-title" class="font-bold text-slate-800"></h2>
+                <div id="timer" class="bg-red-50 text-red-600 px-4 py-2 rounded-2xl font-mono font-black text-xl">00:00</div>
+            </div>
+            <div id="quiz-flow" class="space-y-4 mb-20"></div>
+            <div class="fixed bottom-0 left-0 w-full p-4 bg-white/80 backdrop-blur-md border-t">
+                <button id="exam-submit-btn" onclick="finalizeExam()" class="w-full max-w-2xl mx-auto block bg-green-600 text-white py-4 rounded-2xl font-black text-lg shadow-xl">সাবমিট করুন</button>
+            </div>
+        </section>
+
+        <section id="view-result" class="view max-w-2xl mx-auto text-center">
+            <div class="bg-white p-8 rounded-3xl shadow-2xl mb-6">
+                <div class="w-20 h-20 bg-green-100 text-green-600 rounded-full flex items-center justify-center mx-auto mb-4 text-3xl">🎉</div>
+                <h2 class="text-3xl font-black mb-2">ফলাফল</h2>
+                <div class="text-6xl font-black text-blue-600 mb-4" id="res-total">0</div>
+                <div id="res-stats" class="grid grid-cols-3 gap-2 mb-8 text-xs font-bold uppercase tracking-wide"></div>
+                <div id="review-list" class="text-left space-y-3 mb-8"></div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <button onclick="downloadCertificate()" class="bg-green-600 text-white py-4 rounded-2xl font-bold shadow-lg shadow-green-100">সার্টিফিকেট ডাউনলোড</button>
+                    <button onclick="navigate('home')" class="bg-slate-900 text-white py-4 rounded-2xl font-bold">হোমে ফিরে যান</button>
+                </div>
+            </div>
+        </section>
+
+        <section id="view-student-info" class="view max-w-md mx-auto bg-white p-8 rounded-3xl shadow-2xl mt-10 text-center">
+            <h2 class="text-2xl font-bold mb-6">পরীক্ষার্থীয় তথ্য</h2>
+            <input type="text" id="exam-user-name" placeholder="আপনার নাম" class="w-full mb-4 p-3 bg-slate-50 rounded-xl outline-none ring-1 ring-slate-200">
+            <input type="text" id="exam-user-phone" placeholder="আপনার ফোন নম্বর" class="w-full mb-4 p-3 bg-slate-50 rounded-xl outline-none ring-1 ring-slate-200">
+            <input type="text" id="exam-user-college" placeholder="প্রতিষ্ঠানের নাম" class="w-full mb-6 p-3 bg-slate-50 rounded-xl outline-none ring-1 ring-slate-200">
+            <button onclick="validateAndStartExam()" class="w-full bg-blue-600 text-white py-4 rounded-xl font-bold shadow-lg">পরীক্ষা শুরু করুন</button>
+        </section>
+
+    </div>
+
+    <div id="lesson-modal" class="fixed inset-0 bg-slate-900/80 hidden z-[100] flex items-center justify-center p-4 backdrop-blur-sm">
+        <div class="bg-white w-full max-w-lg rounded-3xl p-6 shadow-2xl scale-in">
+            <h2 id="lesson-title" class="text-2xl font-bold mb-4 text-blue-800"></h2>
+            <div id="lesson-content" class="text-slate-600 text-sm md:text-base leading-relaxed whitespace-pre-wrap border-t pt-4 max-h-80 overflow-y-auto"></div>
+            <button onclick="closeLesson()" class="w-full mt-6 py-4 bg-slate-100 rounded-2xl font-bold text-slate-500 hover:bg-slate-200 transition">বন্ধ করুন</button>
+        </div>
+    </div>
+
+    <div id="certificate-overlay">
+        <div class="cert-border">
+            <div style="text-align: center; border: 2px solid #fbbf24; height: 100%; padding: 30px; display: flex; flex-direction: column; justify-content: space-between; align-items: center; box-sizing: border-box;">
+                <div><h1 style="font-size: 50px; color: #1e40af; margin: 0; font-family: 'Inter';">SF Edulocity</h1><p style="color: #fbbf24; letter-spacing: 5px; font-weight: bold; margin: 0;">ACADEMIC EXCELLENCE</p></div>
+                <div><h3 style="font-size: 24px; color: #333; margin: 10px 0;">CERTIFICATE OF ACHIEVEMENT</h3><p style="font-size: 18px; color: #666;">This certificate is proudly presented to</p><h2 id="cert-name" style="font-size: 45px; color: #1e40af; font-family: 'Dancing Script', cursive; margin: 15px 0;">Student Name</h2><p style="font-size: 16px; color: #666;">From <strong id="cert-college">College</strong></p></div>
+                <div style="width: 80%;"><p style="font-size: 16px; color: #444;">For outstanding performance in <br><strong id="cert-exam" style="color: #10b981; font-size: 20px;">Exam</strong></p></div>
+                <div style="display: flex; justify-content: space-between; width: 100%; align-items: flex-end;">
+                    <div style="text-align: center;"><p id="cert-score" style="font-size: 38px; font-weight: 900; color: #1e40af; margin: 0; background: #fef3c7; padding: 5px 15px; border-radius: 10px;">Score: 0</p></div>
+                    <div style="text-align: center;"><p id="cert-date" style="font-size: 16px; color: #333; margin: 0;">Date</p><div style="width: 150px; border-top: 2px solid #333; margin-top: 5px;"></div><p style="font-size: 14px; color: #666;">Issue Date</p></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_URL = "https://sheetdb.io/api/v1/2xsu3kc1ri0ao";
+
+        let appState = JSON.parse(localStorage.getItem('sf_edulocity_db')) || {
+            currentGrade: 'all',
+            currentUser: null,
+            activeCourseName: null, 
+            currentTeacherSub: null,
+            adminCredentials: { phone: '01748528903', pass: 'admin123' },
+            tempStudent: { name: '', college: '', phone: '' },
+            teachers: [{name: "Salman", subject: "Physics", pass: "123"}],
+            students: [],
+            courses: [],
+            exams: [],
+            notices: [{type: 'free', msg: "SF Edulocity-এ স্বাগতম!"}], 
+            enrollRequests: [],
+            examDraft: [],
+            results: [],
+            liveLinks: {},
+            recordedClasses: [], 
+            examHistory: {},
+            tempOTP: null,
+            tempPhone: null,
+            problemPhotos: [],
+            messages: [],
+            hiddenResultsForTeacher: [] 
+        };
+
+        function saveData() { localStorage.setItem('sf_edulocity_db', JSON.stringify(appState)); }
+
+        function toggleAccordion(id) {
+            const content = document.getElementById(id);
+            const icon = document.getElementById(id + '-icon');
+            if(content) {
+                content.classList.toggle('open');
+                if(icon) icon.innerText = content.classList.contains('open') ? '▲' : '▼';
+            }
+        }
+
+        function addRecordedClass() {
+            const course = document.getElementById('record-course-select').value;
+            const title = document.getElementById('record-title').value;
+            const link = document.getElementById('record-link').value;
+            if(course && title && link) {
+                if(!appState.recordedClasses) appState.recordedClasses = [];
+                appState.recordedClasses.push({ id: Date.now(), course, title, link });
+                saveData();
+                renderTeacherRecordList();
+                document.getElementById('record-title').value = '';
+                document.getElementById('record-link').value = '';
+                showToast("লিংক যুক্ত হয়েছে!");
+            } else alert("সবগুলো ঘর পূরণ করুন!");
+        }
+
+        function deleteRecordedClass(id) {
+            if(confirm("ক্লাসটি ডিলিট করতে চান?")) {
+                appState.recordedClasses = appState.recordedClasses.filter(c => c.id !== id);
+                saveData();
+                renderTeacherRecordList();
+                showToast("ডিলিট হয়েছে!");
+            }
+        }
+
+        function renderTeacherRecordList() {
+            const container = document.getElementById('teacher-record-list');
+            const selectedCourse = document.getElementById('record-course-select').value;
+            const searchTerm = document.getElementById('teacher-record-search').value.toLowerCase();
+            if(!container) return;
+            
+            const myRecords = (appState.recordedClasses || []).filter(r => 
+                r.course === selectedCourse && 
+                r.title.toLowerCase().includes(searchTerm)
+            );
+            
+            container.innerHTML = myRecords.map(r => `
+                <div class="p-3 bg-white border rounded-xl flex justify-between items-center text-[12px] mb-2 shadow-sm border-l-4 border-blue-500">
+                    <span class="font-semibold text-slate-700">📽️ ${r.title}</span>
+                    <button onclick="deleteRecordedClass(${r.id})" class="text-red-500 font-bold bg-red-50 px-3 py-1 rounded-lg hover:bg-red-100">Delete</button>
+                </div>
+            `).join('') || `<p class="text-[11px] text-slate-400 italic p-4 text-center bg-slate-50 rounded-xl">এই কোর্সে কোনো রেকর্ড ক্লাস যুক্ত করা হয়নি।</p>`;
+        }
+
+        function renderStudentRecordedClasses() {
+            const container = document.getElementById('std-recorded-classes');
+            const searchTerm = document.getElementById('std-record-search').value.toLowerCase();
+            if(!container || !appState.activeCourseName) return;
+            const records = (appState.recordedClasses || []).filter(r => 
+                r.course === appState.activeCourseName && 
+                r.title.toLowerCase().includes(searchTerm)
+            );
+            container.innerHTML = records.map(r => `
+                <a href="${r.link}" target="_blank" class="flex items-center justify-between p-3 bg-blue-50 border border-blue-100 rounded-xl hover:bg-blue-100 transition">
+                    <span class="text-xs font-bold text-blue-800">📽️ ${r.title}</span>
+                    <span class="text-[10px] bg-blue-600 text-white px-2 py-0.5 rounded-full">দেখুন</span>
+                </a>
+            `).join('') || '<p class="text-[10px] text-slate-400 italic">এই কোর্সে কোনো রেকর্ড ক্লাস নেই।</p>';
+        }
+
+        function changeStudentPassword() {
+            const oldP = document.getElementById('change-old-pass').value;
+            const newP = document.getElementById('change-new-pass').value;
+            const u = appState.currentUser;
+            
+            if(!oldP || !newP) { alert("সবগুলো ঘর পূরণ করুন!"); return; }
+            if(u.pass !== oldP) { alert("পুরাতন পাসওয়ার্ডটি সঠিক নয়!"); return; }
+            
+            appState.students.forEach((s, idx) => {
+                if(s.phone === u.phone) {
+                    appState.students[idx].pass = newP;
+                }
+            });
+            
+            appState.currentUser.pass = newP;
+            
+            saveData();
+            alert("পাসওয়ার্ড পরিবর্তন সফল হয়েছে! এখন থেকে নতুন পাসওয়ার্ডটি ব্যবহার করুন।");
+            document.getElementById('change-old-pass').value = '';
+            document.getElementById('change-new-pass').value = '';
+        }
+
+        function submitStudentMessage() {
+            const msg = document.getElementById('std-msg-text').value;
+            const target = document.getElementById('std-msg-target').value;
+            const u = appState.currentUser;
+            
+            if(!u) { alert("লগইন করুন!"); return; }
+            if(!msg.trim()) { alert("কিছু লিখুন!"); return; }
+            
+            const msgData = {
+                id: Date.now(),
+                studentName: u.name,
+                studentPhone: u.phone,
+                course: target, 
+                text: msg,
+                reply: "",
+                date: new Date().toLocaleString()
+            };
+            
+            if(!appState.messages) appState.messages = [];
+            appState.messages.push(msgData);
+            saveData();
+            document.getElementById('std-msg-text').value = '';
+            renderStudentMessageHistory();
+            showToast("মেসেজ পাঠানো হয়েছে!");
+        }
+
+        function renderStudentMessageHistory() {
+            const container = document.getElementById('student-message-history');
+            if(!container || !appState.currentUser) return;
+            const myMsgs = (appState.messages || []).filter(m => m.studentPhone === appState.currentUser.phone);
+            container.innerHTML = myMsgs.map(m => `
+                <div class="p-2 bg-slate-50 border rounded-lg text-[10px]">
+                    <p class="font-bold text-slate-700">Q: ${m.text}</p>
+                    ${m.reply ? `<p class="mt-1 text-teal-600 font-bold">Ans: ${m.reply}</p>` : `<p class="mt-1 text-slate-400 italic">No reply yet</p>`}
+                </div>
+            `).join('') || '<p class="text-[10px] text-slate-400 italic">কোনো মেসেজ হিস্টোরি নেই।</p>';
+        }
+
+        function renderTeacherMessageList() {
+            const container = document.getElementById('teacher-message-list');
+            if(!container) return;
+
+            const myMessages = (appState.messages || []).filter(m => {
+                const course = appState.courses.find(c => c.title === m.course);
+                return course && course.teacher === appState.currentTeacherSub;
+            });
+
+            container.innerHTML = myMessages.map(m => `
+                <div class="p-3 bg-teal-50 border border-teal-100 rounded-xl mb-2">
+                    <div class="flex justify-between items-start mb-1">
+                        <b class="text-teal-800">${m.studentName} (${m.course})</b>
+                        <button onclick="deleteMessage(${m.id})" class="text-red-500 font-bold">Delete</button>
+                    </div>
+                    <p class="text-slate-700 leading-tight">${m.text}</p>
+                    <div class="mt-2 flex gap-1">
+                        <input type="text" id="reply-to-${m.id}" placeholder="রিপ্লাই লিখুন..." class="flex-1 p-1 border rounded text-[10px]" value="${m.reply || ''}">
+                        <button onclick="submitReply(${m.id})" class="bg-teal-600 text-white px-2 py-1 rounded text-[10px]">Send</button>
+                    </div>
+                    <p class="text-[9px] text-slate-400 mt-1">${m.date}</p>
+                </div>
+            `).join('') || '<p class="text-xs text-slate-400 italic">কোনো মেসেজ নেই।</p>';
+        }
+
+        function submitReply(id) {
+            const replyText = document.getElementById(`reply-to-${id}`).value;
+            const msgIdx = appState.messages.findIndex(m => m.id === id);
+            if(msgIdx !== -1) {
+                appState.messages[msgIdx].reply = replyText;
+                saveData();
+                showToast("রিপ্লাই দেওয়া হয়েছে!");
+                renderTeacherMessageList();
+            }
+        }
+
+        function deleteMessage(id) {
+            if(confirm("মেসেজটি ডিলিট করতে চান?")) {
+                appState.messages = appState.messages.filter(m => m.id !== id);
+                saveData();
+                if(document.getElementById('view-teacher-dash').classList.contains('active')) renderTeacherMessageList();
+                if(document.getElementById('view-admin-dash').classList.contains('active')) switchAdminSubView('messages');
+                showToast("ডিলিট করা হয়েছে!");
+            }
+        }
+
+        function submitProblemPhoto() {
+            const url = document.getElementById('problem-img-url').value;
+            const u = appState.currentUser;
+            const activeCourse = appState.activeCourseName;
+            if(!u) { alert("লগইন করুন!"); return; }
+            if(!url) { alert("লিঙ্ক দিন!"); return; }
+            
+            const problemData = {
+                id: Date.now(),
+                studentName: u.name,
+                studentPhone: u.phone,
+                course: activeCourse,
+                imgUrl: url,
+                date: new Date().toLocaleString()
+            };
+            
+            if(!appState.problemPhotos) appState.problemPhotos = [];
+            appState.problemPhotos.push(problemData);
+            saveData();
+            document.getElementById('problem-img-url').value = '';
+            showToast("সমস্যা সফলভাবে পাঠানো হয়েছে!");
+        }
+
+        function renderTeacherProblemList() {
+            const container = document.getElementById('teacher-problem-list');
+            const myProblems = (appState.problemPhotos || []).filter(p => {
+                const course = appState.courses.find(c => c.title === p.course);
+                return course && course.teacher === appState.currentTeacherSub;
+            });
+
+            container.innerHTML = myProblems.map(p => `
+                <div class="p-3 bg-indigo-50 border rounded-xl flex justify-between items-center text-[11px] mb-2">
+                    <div class="flex-1">
+                        <b class="text-indigo-800">${p.studentName}</b> (${p.course})<br>
+                        <a href="${p.imgUrl}" target="_blank" class="text-blue-600 font-bold underline">ছবি দেখুন (URL)</a>
+                    </div>
+                    <button onclick="deleteProblem(${p.id})" class="bg-red-500 text-white px-3 py-1 rounded-lg ml-2 font-bold">Done</button>
+                </div>
+            `).join('') || '<p class="text-xs text-slate-400 italic">কোনো সমস্যা জমা পড়েনি।</p>';
+        }
+
+        function deleteProblem(id) {
+            if(confirm("সমাধান দেওয়া হয়ে থাকলে ডিলিট করতে পারেন।")) {
+                appState.problemPhotos = appState.problemPhotos.filter(p => p.id !== id);
+                saveData();
+                renderTeacherProblemList();
+                showToast("ডিলিট করা হয়েছে!");
+            }
+        }
+
+        async function syncToSheet(payload) {
+            try {
+                await fetch(API_URL, {
+                    method: 'POST',
+                    headers: { 'Accept': 'application/json', 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ data: [payload] })
+                });
+            } catch (e) { console.error("Sync error", e); }
+        }
+
+        async function loadSheetData() {
+            try {
+                const res = await fetch(API_URL);
+                const data = await res.json();
+                if(data && Array.isArray(data)) {
+                    appState.results = data.map(item => ({
+                        ...item,
+                        score: parseFloat(item.score).toFixed(2)
+                    }));
+                    saveData();
+                }
+            } catch(e) { console.error("Load error", e); }
+        }
+
+        function showToast(msg) {
+            const t = document.getElementById('toast');
+            t.innerText = msg; t.style.display = 'block';
+            setTimeout(() => t.style.display = 'none', 2500);
+        }
+
+        function triggerMathJax() {
+            if (window.MathJax && window.MathJax.typesetPromise) {
+                window.MathJax.typesetPromise().catch((err) => console.log(err.message));
+            }
+        }
+
+        function navigate(viewId) {
+            document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+            const target = document.getElementById('view-' + viewId);
+            if(target) target.classList.add('active');
+            
+            if(viewId === 'home') renderHome();
+            if(viewId === 'student-dash') { renderStudentDash(); renderStudentMessageHistory(); renderStudentRecordedClasses(); }
+            if(viewId === 'admin-dash') switchAdminSubView('teachers');
+            if(viewId === 'teacher-dash') {
+                populateCourseDropdowns();
+                populateNoticeCourseDropdown();
+                renderDraft();
+                renderTeacherNoticeList();
+                renderTeacherResults();
+                renderTeacherExamList();
+                renderTeacherProblemList();
+                renderTeacherMessageList(); 
+                renderTeacherRecordList(); 
+            }
+            
+            const isDash = viewId.includes('dash');
+            document.getElementById('logout-btn').classList.toggle('hidden', !isDash);
+            document.getElementById('auth-buttons').classList.toggle('hidden', isDash);
+            window.scrollTo(0,0);
+
+            setTimeout(triggerMathJax, 100);
+        }
+
+        function logout() { appState.currentUser = null; appState.currentTeacherSub = null; appState.activeCourseName = null; saveData(); location.reload(); }
+
+        function filterGrade(grade, btn) {
+            appState.currentGrade = grade;
+            document.querySelectorAll('.grade-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active'); renderHome();
+        }
+
+        function renderHome() {
+            const container = document.getElementById('course-container');
+            const searchTerm = document.getElementById('home-search').value.toLowerCase();
+            const filtered = (appState.currentGrade === 'all' ? appState.courses : appState.courses.filter(c => c.grade === appState.currentGrade))
+                .filter(c => !c.isLocked && c.title.toLowerCase().includes(searchTerm));
+            
+            container.innerHTML = filtered.length ? filtered.map(c => `
+                <div class="course-card-enhanced p-6 rounded-[2.5rem] shadow-sm group">
+                    <div class="flex justify-between items-start mb-4">
+                        <div class="bg-blue-600 text-white text-[10px] font-bold px-4 py-1.5 rounded-full uppercase tracking-wider">Class ${c.grade}</div>
+                        <div class="text-right">
+                             ${c.offerPrice ? `<p class="text-[10px] text-slate-400 line-through">৳${c.price}</p><p class="text-2xl font-black text-blue-700">৳${c.offerPrice}</p>` : `<p class="text-2xl font-black text-blue-700">৳${c.price}</p>`}
+                        </div>
+                    </div>
+                    <h4 class="text-xl font-bold text-slate-800 mb-2 group-hover:text-blue-600 transition-colors">${c.title}</h4>
+                    <div class="flex items-center gap-2 mb-6 text-slate-500">
+                        <div class="w-8 h-8 rounded-full bg-blue-100 flex items-center justify-center text-blue-600">👤</div>
+                        <p class="text-sm font-semibold">${c.teacher}</p>
+                    </div>
+                    <div class="flex gap-3">
+                        <button onclick="openLesson('${c.id}')" class="flex-1 bg-white border-2 border-slate-100 text-slate-600 py-3.5 rounded-2xl text-xs font-black hover:border-blue-600 hover:text-blue-600 transition-all">সিলেবাস</button>
+                        <button onclick="openEnrollForm('${c.title}')" class="flex-1 bg-blue-600 text-white py-3.5 rounded-2xl text-xs font-black shadow-lg shadow-blue-200 hover:bg-blue-700 transition-all">ভর্তি হন</button>
+                    </div>
+                </div>
+            `).join('') : '<p class="text-slate-400 italic text-sm p-4">বর্তমানে এই শ্রেণিতে কোনো কোর্স নেই।</p>';
+            
+            document.getElementById('notice-container').innerHTML = appState.notices.filter(n => n.type === 'free').map((n, i) => `
+                <div class="p-4 bg-white border-l-4 border-blue-500 rounded-2xl shadow-sm text-sm font-medium">📢 ${n.msg}</div>
+            `).join('');
+            
+            document.getElementById('free-exam-container').innerHTML = appState.exams.filter(e => e.type === 'free').map(e => `
+                <div class="bg-slate-900 text-white p-5 rounded-3xl flex justify-between items-center shadow-xl">
+                    <div><h4 class="font-bold text-sm">${e.title}</h4><p class="text-[10px] opacity-60">${e.time} মিনিট | নেগেটিভ মার্কস: ${e.negativeMark || 0}</p></div>
+                    <button onclick="preStartExam(${e.id})" class="bg-green-500 hover:bg-green-600 px-5 py-2 rounded-xl text-xs font-black uppercase transition shadow-lg shadow-green-900/20">Start</button>
+                </div>
+            `).join('') || '<p class="text-xs text-slate-400">কোনো ফ্রি এক্সাম নেই</p>';
+            
+            triggerMathJax();
+        }
+
+        function switchActiveCourse(courseName) {
+            appState.activeCourseName = courseName;
+            saveData();
+            renderStudentDash();
+            renderStudentRecordedClasses();
+        }
+
+        function renderStudentDash() {
+            const u = appState.currentUser;
+            const myCourses = appState.students.filter(s => s.phone === u.phone && appState.courses.some(c => c.title === s.course)).map(s => s.course);
+            
+            if(myCourses.length === 0) {
+                alert("আপনার কোর্সে বর্তমানে এক্সেস নেই অথবা কোর্সটি মুছে ফেলা হয়েছে।");
+                logout();
+                return;
+            }
+
+            if(!appState.activeCourseName || !myCourses.includes(appState.activeCourseName)) appState.activeCourseName = myCourses[0];
+            const activeCourse = appState.activeCourseName;
+            const courseData = appState.courses.find(c => c.title === activeCourse);
+
+            const switcher = document.getElementById('course-switcher');
+            switcher.innerHTML = myCourses.map(c => `<option value="${c}" ${c === activeCourse ? 'selected' : ''}>${c}</option>`).join('');
+
+            document.getElementById('std-profile-info').innerHTML = `
+                <div class="p-4 bg-blue-50 rounded-2xl"><p class="text-[10px] text-blue-400 font-bold uppercase mb-1">শিক্ষার্থী</p><h3 class="text-xl font-bold text-blue-900">${u.name}</h3><p class="text-xs text-slate-500 mt-1">${u.college} | ${u.phone}</p></div>
+                <div class="p-4 bg-slate-900 text-white rounded-2xl flex items-center justify-between"><div><p class="text-[10px] text-slate-400 font-bold uppercase mb-1">সিলেক্টেড কোর্স</p><h3 class="text-lg font-bold">${activeCourse}</h3></div><span class="bg-green-500 h-3 w-3 rounded-full animate-ping"></span></div>`;
+            
+            document.getElementById('std-course-schedule').innerText = courseData?.schedule || "আপাতত কোনো রুটিন নেই।";
+            const liveLink = appState.liveLinks[activeCourse];
+            document.getElementById('live-class-area').innerHTML = liveLink ? `<a href="${liveLink}" target="_blank" class="block w-full text-center bg-red-600 text-white py-3 rounded-xl font-bold animate-pulse">🔴 জয়েন লাইভ ক্লাস</a>` : `<p class="text-xs text-slate-400 italic">এখন কোনো লাইভ ক্লাস নেই</p>`;
+
+            const examSearch = document.getElementById('std-exam-search').value.toLowerCase();
+            const paidExams = appState.exams.filter(e => e.type === 'paid' && e.targetCourse === activeCourse && e.title.toLowerCase().includes(examSearch));
+            document.getElementById('std-paid-exams').innerHTML = paidExams.length ? paidExams.map(e => `<div class="bg-blue-800/50 p-4 rounded-2xl flex justify-between items-center border border-blue-700"><div><p class="font-bold text-sm">${e.title}</p><p class="text-[10px] opacity-60">${e.time} Mins | Premium</p></div><button onclick="preStartExam(${e.id})" class="bg-white text-blue-900 px-4 py-2 rounded-xl text-xs font-bold">Start</button></div>`).join('') : `<p class="text-blue-300 text-sm italic">কোর্সের কোনো এক্সাম নেই।</p>`;
+
+            const courseNotices = appState.notices.filter(n => n.type === 'paid' && n.targetCourse === activeCourse);
+            document.getElementById('std-course-notices').innerHTML = courseNotices.length ? courseNotices.map(n => `<div class="p-3 bg-blue-50 border rounded-xl text-sm font-semibold text-blue-800">📌 ${n.msg}</div>`).join('') : `<p class="text-xs text-slate-400 italic">কোনো বিশেষ নোটিশ নেই।</p>`;
+
+            const studentResults = (appState.results || []).filter(r => r.phone === u.phone);
+            const studentResultByExam = {};
+            studentResults.forEach(r => {
+                if(!studentResultByExam[r.exam]) studentResultByExam[r.exam] = [];
+                studentResultByExam[r.exam].push(r);
+            });
+
+            document.getElementById('std-my-results').innerHTML = Object.keys(studentResultByExam).length ? Object.keys(studentResultByExam).map((examName, idx) => `
+                <div class="mb-2">
+                    <button onclick="toggleAccordion('std-res-acc-${idx}')" class="w-full flex justify-between items-center bg-slate-100 p-4 rounded-2xl font-bold text-sm text-slate-700">
+                        <span>📊 ${examName} (${studentResultByExam[examName].length})</span>
+                        <span id="std-res-acc-${idx}-icon">▼</span>
+                    </button>
+                    <div id="std-res-acc-${idx}" class="accordion-content space-y-2 px-2 mt-2">
+                        ${studentResultByExam[examName].map(r => `
+                            <div class="p-4 bg-white border rounded-2xl flex justify-between items-center shadow-sm">
+                                <div><p class="text-[10px] text-slate-400">${r.date}</p></div>
+                                <div class="text-blue-600 font-black text-xl">${r.score}</div>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            `).join('') : '<p class="text-slate-400 text-sm italic">কোনো পরীক্ষা দেওয়া হয়নি।</p>';
+            
+            const msgSelect = document.getElementById('std-msg-target');
+            msgSelect.innerHTML = `<option value="${activeCourse}">টিচারকে মেসেজ দিন (${activeCourse})</option><option value="ADMIN">এডমিনকে মেসেজ দিন</option>`;
+
+            triggerMathJax();
+        }
+
+        async function submitEnroll() {
+            const btn = document.getElementById('enroll-btn');
+            const n = document.getElementById('en-name').value, p = document.getElementById('en-phone').value, t = document.getElementById('en-trx').value, c = document.getElementById('en-college').value, d = document.getElementById('en-dept').value;
+            if(n && p && t) { 
+                btn.disabled = true; btn.innerText = "প্রসেসিং...";
+                const enrollData = { name: n, phone: p, college: c, dept: d, course: document.getElementById('en-course').value, status: 'Pending', trx: t, date: new Date().toLocaleString() };
+                appState.enrollRequests.push(enrollData); saveData();
+                await syncToSheet(enrollData);
+                alert("আবেদন জমা হয়েছে! এডমিন শীঘ্রই এপ্রুভ করবেন।"); navigate('home'); 
+            } else alert("সব ঘর পূরণ করুন");
+            btn.disabled = false; btn.innerText = "আবেদন জমা দিন";
+        }
+
+        function authStudent() {
+            const ph = document.getElementById('std-phone').value, ps = document.getElementById('std-pass').value;
+            const s = appState.students.find(x => x.phone === ph && x.pass === ps);
+            if(s) { 
+                const hasValidCourse = appState.courses.some(c => appState.students.some(std => std.phone === ph && std.course === c.title));
+                if(!hasValidCourse) {
+                    alert("আপনার কোর্সটি মুছে ফেলা হয়েছে। আপনি আর লগইন করতে পারবেন না।");
+                    return;
+                }
+                appState.currentUser = s; 
+                saveData(); 
+                navigate('student-dash'); 
+            } else { 
+                alert("ভুল তথ্য বা আপনি এই লিস্টে অন্তর্ভুক্ত নন!"); 
+            }
+        }
+
+        function authAdmin() { 
+            const ph = document.getElementById('admin-phone').value, ps = document.getElementById('admin-pass').value;
+            if(ph === appState.adminCredentials.phone && ps === appState.adminCredentials.pass) navigate('admin-dash'); else alert("ভুল তথ্য!");
+        }
+
+        function deleteResult(idx) {
+            if(confirm("ফলাফলটি স্থায়ীভাবে মুছে ফেলতে চান?")) {
+                appState.results.splice(idx, 1);
+                saveData();
+                if(document.getElementById('view-admin-dash').classList.contains('active')) switchAdminSubView('results');
+                if(document.getElementById('view-teacher-dash').classList.contains('active')) renderTeacherResults();
+                showToast("ফলাফল মুছে ফেলা হয়েছে");
+            }
+        }
+
+        function teacherDeleteResult(resId) {
+            if(confirm("ফলাফলটি স্থায়ীভাবে মুছে ফেলতে চান?")) {
+                // find the result by unique id or composite key
+                const index = appState.results.findIndex(r => (r.id || (r.date + r.phone)) === resId);
+                if (index !== -1) {
+                    appState.results.splice(index, 1);
+                    saveData();
+                    renderTeacherResults();
+                    showToast("ফলাফল মুছে ফেলা হয়েছে");
+                }
+            }
+        }
+
+        function switchAdminSubView(view) {
+            const area = document.getElementById('admin-content-area');
+            if(view === 'teachers') {
+                area.innerHTML = `
+                    <h3 class="font-bold text-lg mb-4">Teachers List</h3>
+                    <input type="text" id="admin-teacher-search" onkeyup="filterAdminContent('teacher')" placeholder="টিচার খুঁজুন..." class="w-full p-2 mb-4 border rounded-lg outline-none ring-1 ring-slate-200">
+                    <div id="admin-teacher-list-container" class="grid gap-3 mb-6">${appState.teachers.map((t, i) => `<div class="p-3 border rounded-xl flex justify-between items-center text-sm teacher-item"><div><b>${t.name}</b> (${t.subject}) - PW: ${t.pass}</div><button onclick="removeTeacher(${i})" class="text-red-500">Remove</button></div>`).join('')}</div><div class="space-y-3 p-4 bg-slate-50 rounded-2xl"><input id="new-t-name" placeholder="Name" class="w-full p-2 rounded-lg border"><input id="new-t-sub" placeholder="Subject" class="w-full p-2 rounded-lg border"><input id="new-t-pass" placeholder="Password" class="w-full p-2 rounded-lg border"><button onclick="addTeacher()" class="w-full bg-blue-600 text-white py-2 rounded-lg">Add Teacher</button></div>`;
+            } else if(view === 'courses') {
+                area.innerHTML = `
+                    <h3 class="font-bold text-lg mb-4">Courses</h3>
+                    <input type="text" id="admin-course-search" onkeyup="filterAdminContent('course')" placeholder="কোর্স খুঁজুন..." class="w-full p-2 mb-4 border rounded-lg outline-none ring-1 ring-slate-200">
+                    <div id="admin-course-list-container" class="grid gap-3 mb-6">${appState.courses.map((c, i) => `<div class="p-3 border rounded-xl flex justify-between items-center text-sm course-item"><div><b>${c.title}</b> ${c.isLocked ? '<span class="text-red-500 font-bold">[Locked]</span>' : ''} (৳${c.price})</div><div class="flex gap-2"><button onclick="toggleCourseLock(${i})" class="text-blue-600 font-bold">${c.isLocked ? 'Unlock' : 'Lock'}</button><button onclick="removeCourse(${i})" class="text-red-500">Delete</button></div></div>`).join('')}</div><div class="p-4 bg-blue-50 rounded-2xl space-y-3"><input id="nc-title" placeholder="Course Title" class="w-full p-2 rounded-lg border"><input id="nc-grade" placeholder="Class (9/10/11/12)" class="w-full p-2 rounded-lg border"><input id="nc-price" placeholder="Regular Price" class="w-full p-2 rounded-lg border"><input id="nc-offer" placeholder="Offer Price (Optional)" class="w-full p-2 rounded-lg border"><select id="nc-teacher" class="w-full p-2 rounded-lg border">${appState.teachers.map(t=>`<option>${t.name}</option>`)}</select><textarea id="nc-lesson" placeholder="Syllabus" class="w-full p-2 rounded-lg border"></textarea><textarea id="nc-schedule" placeholder="Schedule" class="w-full p-2 rounded-lg border"></textarea><button onclick="addCourse()" class="w-full bg-blue-600 text-white py-2 rounded-lg">Add Course</button></div>`;
+            } else if(view === 'enrolls') {
+                let html = `
+                    <h3 class="font-bold text-lg mb-4">Enroll Requests</h3>
+                    <input type="text" id="admin-enroll-search" onkeyup="filterAdminContent('enroll')" placeholder="আবেদনকারী খুঁজুন..." class="w-full p-2 mb-4 border rounded-lg outline-none ring-1 ring-slate-200">
+                    <div class="overflow-x-auto mb-6"><table class="w-full text-[10px] text-left"><thead><tr class="bg-slate-100"><th class="p-2">Name</th><th class="p-2">Phone</th><th class="p-2">Course</th><th class="p-2">Trx</th><th class="p-2">Action</th></tr></thead><tbody id="admin-enroll-tbody">${appState.enrollRequests.map((r, i) => `<tr class="enroll-item"><td class="p-2">${r.name}</td><td class="p-2">${r.phone}</td><td class="p-2">${r.course}</td><td class="p-2">${r.trx}</td><td class="p-2 flex gap-1"><button onclick="approveEnroll(${i})" class="bg-blue-600 text-white px-2 py-1 rounded">Approve</button><button onclick="deleteEnrollRequest(${i})" class="bg-red-500 text-white px-2 py-1 rounded">Delete</button></td></tr>`).join('')}</tbody></table></div>`;
+                html += `<h3 class="font-bold text-lg mb-4 mt-8">Approved Students (Course Based)</h3>`;
+                appState.courses.forEach((c, cIdx) => {
+                    const enrolled = appState.students.filter(s => s.course === c.title);
+                    html += `
+                        <div class="mb-2">
+                            <button onclick="toggleAccordion('adm-std-acc-${cIdx}')" class="w-full flex justify-between items-center bg-blue-600 p-3 rounded-xl font-bold text-white shadow-md">
+                                <span>🎓 ${c.title} (${enrolled.length})</span>
+                                <span id="adm-std-acc-${cIdx}-icon">▼</span>
+                            </button>
+                            <div id="adm-std-acc-${cIdx}" class="accordion-content space-y-2 mt-2">
+                                ${enrolled.map((s, idx) => `<div class="flex justify-between items-center p-3 bg-slate-50 border rounded-xl text-[10px]"><div><b class="text-blue-700 text-xs">${s.name}</b><br>📞 ${s.phone}<br>🏛️ ${s.college || 'N/A'}<br>📑 Dept: ${s.dept || 'N/A'}<br>🔑 Pass: ${s.pass}</div><button onclick="removeStudent(${appState.students.indexOf(s)})" class="bg-red-100 text-red-600 px-3 py-1 rounded-lg font-bold">Delete</button></div>`).join('') || '<p class="text-[10px] italic p-2 text-slate-400">No students</p>'}
+                            </div>
+                        </div>`;
+                });
+                area.innerHTML = html;
+            } else if(view === 'results') {
+                let html = `<h3 class="font-bold text-lg mb-4">Results (Course & Free Based)</h3><button onclick="loadSheetData();switchAdminSubView('results')" class="mb-4 bg-green-500 text-white px-4 py-1 rounded text-xs">Sync Results</button>`;
+                
+                appState.courses.forEach((c, cIdx) => {
+                    const courseExams = appState.exams.filter(e => e.type === 'paid' && e.targetCourse === c.title).map(e => e.title);
+                    const courseResults = appState.results.filter(r => courseExams.includes(r.exam));
+                    html += `
+                        <div class="mb-2">
+                            <button onclick="toggleAccordion('adm-res-acc-${cIdx}')" class="w-full flex justify-between items-center bg-slate-800 p-3 rounded-xl font-bold text-white shadow-md">
+                                <span>📊 ${c.title} (${courseResults.length})</span>
+                                <span id="adm-res-acc-${cIdx}-icon">▼</span>
+                            </button>
+                            <div id="adm-res-acc-${cIdx}" class="accordion-content space-y-2 mt-2">
+                                ${courseResults.map((r) => `<div class="p-3 bg-white border rounded-xl flex justify-between items-center text-[10px]"><span><b>${r.name}</b> - ${r.exam} (${r.date})</span><div class="flex items-center gap-3"><b class="text-blue-600">${r.score}</b><button onclick="deleteResult(${appState.results.indexOf(r)})" class="text-red-500 font-bold">Del</button></div></div>`).join('') || '<p class="text-[10px] italic p-2">No results yet</p>'}
+                            </div>
+                        </div>`;
+                });
+
+                const teachersList = appState.teachers.map(t => t.name);
+                teachersList.forEach((tName, tIdx) => {
+                    const freeExams = appState.exams.filter(e => e.type === 'free' && e.teacherSub === tName).map(e => e.title);
+                    const freeResults = appState.results.filter(r => freeExams.includes(r.exam));
+                    if(freeResults.length > 0) {
+                        html += `
+                        <div class="mb-2 mt-4">
+                            <button onclick="toggleAccordion('adm-free-res-acc-${tIdx}')" class="w-full flex justify-between items-center bg-green-700 p-3 rounded-xl font-bold text-white shadow-md">
+                                <span>🆓 Free Exam: ${tName} (${freeResults.length})</span>
+                                <span id="adm-free-res-acc-${tIdx}-icon">▼</span>
+                            </button>
+                            <div id="adm-free-res-acc-${tIdx}" class="accordion-content space-y-2 mt-2">
+                                ${freeResults.map((r) => `<div class="p-3 bg-white border rounded-xl flex justify-between items-center text-[10px]"><span><b>${r.name}</b> - ${r.exam} (${r.date})</span><div class="flex items-center gap-3"><b class="text-green-600 font-bold">${r.score}</b><button onclick="deleteResult(${appState.results.indexOf(r)})" class="text-red-500 font-bold">Del</button></div></div>`).join('')}
+                            </div>
+                        </div>`;
+                    }
+                });
+
+                area.innerHTML = html;
+            } else if(view === 'messages') {
+                const adminMessages = (appState.messages || []).filter(m => m.course === 'ADMIN');
+                const teacherMessages = (appState.messages || []).filter(m => m.course !== 'ADMIN');
+
+                area.innerHTML = `
+                <h3 class="font-bold text-lg mb-4">Admin Messages (Direct)</h3>
+                <input type="text" id="admin-msg-search" onkeyup="filterAdminContent('message')" placeholder="মেসেজ খুঁজুন..." class="w-full p-2 mb-4 border rounded-lg outline-none ring-1 ring-slate-200">
+                <div id="admin-msg-container" class="space-y-3 mb-8">
+                    ${adminMessages.map(m => `
+                        <div class="p-3 border rounded-xl bg-blue-50 text-[11px] msg-item">
+                            <div class="flex justify-between"><b>${m.studentName}</b> <button onclick="deleteMessage(${m.id})" class="text-red-500 font-bold">Delete</button></div>
+                            <p class="my-1 text-slate-700">${m.text}</p>
+                            <div class="mt-2 flex gap-1">
+                                <input type="text" id="reply-to-${m.id}" placeholder="রিপ্লাই লিখুন..." class="flex-1 p-1 border rounded text-[10px]" value="${m.reply || ''}">
+                                <button onclick="submitReply(${m.id})" class="bg-blue-600 text-white px-2 py-1 rounded text-[10px]">Reply</button>
+                            </div>
+                            <i class="text-slate-400 text-[9px]">${m.date}</i>
+                        </div>
+                    `).join('') || '<p class="text-sm italic">No direct messages to Admin.</p>'}
+                </div>
+                <h3 class="font-bold text-lg mb-4">Teacher's Messages (Copy)</h3>
+                <div class="space-y-3">
+                    ${teacherMessages.map(m => `
+                        <div class="p-3 border rounded-xl bg-slate-50 text-[11px]">
+                            <div class="flex justify-between"><b>${m.studentName} (To: ${m.course})</b> <button onclick="deleteMessage(${m.id})" class="text-red-500 font-bold">Delete</button></div>
+                            <p class="my-1">${m.text}</p>
+                            <p class="text-teal-600 font-bold">${m.reply ? 'Reply: ' + m.reply : 'No reply yet'}</p>
+                            <i class="text-slate-400 text-[9px]">${m.date}</i>
+                        </div>
+                    `).join('') || '<p class="text-sm italic">No teacher messages found.</p>'}
+                </div>`;
+            } else if(view === 'settings') {
+                area.innerHTML = `
+                    <h3 class="font-bold text-lg mb-4">Admin Settings</h3>
+                    <div class="p-6 bg-slate-50 rounded-3xl border space-y-4">
+                        <div>
+                            <label class="text-xs font-bold text-slate-500">Phone</label>
+                            <input type="text" id="adm-set-phone" value="${appState.adminCredentials.phone}" class="w-full p-3 rounded-xl border mt-1">
+                        </div>
+                        <div>
+                            <label class="text-xs font-bold text-slate-500">Password</label>
+                            <input type="text" id="adm-set-pass" value="${appState.adminCredentials.pass}" class="w-full p-3 rounded-xl border mt-1">
+                        </div>
+                        <button onclick="updateAdminCredentials()" class="w-full bg-slate-900 text-white py-3 rounded-xl font-bold shadow-lg">Update Credentials</button>
+                    </div>`;
+            }
+        }
+
+        function updateAdminCredentials() {
+            const p = document.getElementById('adm-set-phone').value;
+            const pw = document.getElementById('adm-set-pass').value;
+            if(p && pw) {
+                appState.adminCredentials.phone = p;
+                appState.adminCredentials.pass = pw;
+                saveData();
+                showToast("Credentials Updated!");
+            }
+        }
+
+        function filterAdminContent(type) {
+            const search = document.getElementById(`admin-${type}-search`).value.toLowerCase();
+            if(type === 'teacher') {
+                document.querySelectorAll('.teacher-item').forEach(el => el.classList.toggle('hidden', !el.innerText.toLowerCase().includes(search)));
+            } else if(type === 'course') {
+                document.querySelectorAll('.course-item').forEach(el => el.classList.toggle('hidden', !el.innerText.toLowerCase().includes(search)));
+            } else if(type === 'enroll') {
+                document.querySelectorAll('.enroll-item').forEach(el => el.classList.toggle('hidden', !el.innerText.toLowerCase().includes(search)));
+            } else if(type === 'message') {
+                document.querySelectorAll('.msg-item').forEach(el => el.classList.toggle('hidden', !el.innerText.toLowerCase().includes(search)));
+            }
+        }
+
+        function removeStudent(idx) { 
+            if(confirm("Are you sure? This student will no longer be able to login.")) { 
+                appState.students.splice(idx, 1); 
+                saveData(); 
+                switchAdminSubView('enrolls'); 
+            } 
+        }
+
+        function deleteEnrollRequest(i) {
+            if(confirm("আবেদনটি ডিলিট করতে চান?")) {
+                appState.enrollRequests.splice(i, 1);
+                saveData();
+                switchAdminSubView('enrolls');
+                showToast("আবেদন মুছে ফেলা হয়েছে");
+            }
+        }
+
+        function addTeacher() {
+            const n = document.getElementById('new-t-name').value, s = document.getElementById('new-t-sub').value, p = document.getElementById('new-t-pass').value;
+            if(n && s && p) { appState.teachers.push({name:n, subject:s, pass:p}); saveData(); switchAdminSubView('teachers'); showToast("Added!"); }
+        }
+        function removeTeacher(i) { appState.teachers.splice(i, 1); saveData(); switchAdminSubView('teachers'); }
+        function addCourse() {
+            const title = document.getElementById('nc-title').value, grade = document.getElementById('nc-grade').value, price = document.getElementById('nc-price').value, offerPrice = document.getElementById('nc-offer').value, teacher = document.getElementById('nc-teacher').value, lessonData = document.getElementById('nc-lesson').value, schedule = document.getElementById('nc-schedule').value;
+            if(title && price) { appState.courses.push({ id: Date.now(), title, grade, price, offerPrice, teacher, lessonData, schedule, isLocked: false }); saveData(); switchAdminSubView('courses'); renderHome(); showToast("Added!"); }
+        }
+        function removeCourse(i) { 
+            if(confirm("কোর্সটি ডিলিট করলে এই কোর্সের সব স্টুডেন্টের এক্সেস চলে যাবে। আপনি কি নিশ্চিত?")) {
+                appState.courses.splice(i, 1); 
+                saveData(); 
+                switchAdminSubView('courses'); 
+                renderHome(); 
+            }
+        }
+
+        function toggleCourseLock(i) {
+            appState.courses[i].isLocked = !appState.courses[i].isLocked;
+            saveData();
+            switchAdminSubView('courses');
+            renderHome();
+            showToast(appState.courses[i].isLocked ? "Course Locked!" : "Course Unlocked!");
+        }
+
+        function openEnrollForm(n) { document.getElementById('en-course').value = n; navigate('enroll-form'); }
+        
+        function approveEnroll(i) {
+            const r = appState.enrollRequests[i];
+            const p = prompt("শিক্ষার্থীর জন্য একটি পাসওয়ার্ড সেট করুন:", "123456");
+            if(p) {
+                appState.students.push({ ...r, pass: p, schedule: appState.courses.find(c => c.title === r.course)?.schedule || "" }); 
+                appState.enrollRequests.splice(i, 1); saveData(); switchAdminSubView('enrolls'); 
+                showToast("Approved!");
+            }
+        }
+
+        function authTeacher() { 
+            const inputName = document.getElementById('teacher-login-id').value, inputPass = document.getElementById('teacher-pass').value;
+            const t = appState.teachers.find(x => x.name === inputName && x.pass === inputPass); 
+            if(t) { appState.currentTeacherSub = t.name; 
+            saveData(); navigate('teacher-dash'); } else alert("ভুল তথ্য!");
+        }
+
+        function populateCourseDropdowns() {
+            const qTarget = document.getElementById('q-target-course'), 
+                  liveTarget = document.getElementById('live-course-select'),
+                  recordTarget = document.getElementById('record-course-select'); 
+            const options = appState.courses.filter(c => c.teacher === appState.currentTeacherSub).map(c => `<option value="${c.title}">${c.title}</option>`).join('');
+            if(qTarget) qTarget.innerHTML = options || `<option value="">No course</option>`;
+            if(liveTarget) liveTarget.innerHTML = options || `<option value="">No course</option>`;
+            if(recordTarget) recordTarget.innerHTML = options || `<option value="">No course</option>`;
+        }
+        
+        function populateNoticeCourseDropdown() {
+            const ntTarget = document.getElementById('notice-target-course');
+            const options = appState.courses.filter(c => c.teacher === appState.currentTeacherSub).map(c => `<option value="${c.title}">${c.title}</option>`).join('');
+            if(ntTarget) ntTarget.innerHTML = options || `<option value="">No course</option>`;
+        }
+
+        function toggleCourseSelection() { document.getElementById('q-target-course').classList.toggle('hidden', document.getElementById('q-type').value === 'free'); }
+        function toggleNoticeCourse() { document.getElementById('notice-target-course').classList.toggle('hidden', document.getElementById('notice-type').value === 'free'); }
+
+        function addQuestionToDraft() {
+            const q = document.getElementById('q-text').value, opts = [document.getElementById('opt-0').value, document.getElementById('opt-1').value, document.getElementById('opt-2').value, document.getElementById('opt-3').value];
+            if(q && opts[0]) { appState.examDraft.push({ q, a: opts, c: parseInt(document.getElementById('q-correct').value) }); renderDraft(); document.getElementById('q-text').value = ''; showToast("Added!"); }
+        }
+        function renderDraft() { 
+            document.getElementById('draft-container').innerHTML = appState.examDraft.map((q, i) => `<div class="p-2 bg-white border rounded-lg text-[10px] flex justify-between items-center"><span>${i+1}. ${q.q}</span><button onclick="appState.examDraft.splice(${i},1);renderDraft()" class="text-red-500">X</button></div>`).join(''); 
+            triggerMathJax();
+        }
+
+        function publishExam() {
+            const t = document.getElementById('q-title').value, target = document.getElementById('q-target-course').value, type = document.getElementById('q-type').value;
+            const editId = document.getElementById('editing-exam-id').value;
+            if(t && appState.examDraft.length) { 
+                const examData = { id: editId ? parseInt(editId) : Date.now(), title: t, type: type, targetCourse: target, teacherSub: appState.currentTeacherSub, time: parseInt(document.getElementById('q-time').value) || 10, marksPerQ: parseFloat(document.getElementById('q-marks').value) || 1, negativeMark: parseFloat(document.getElementById('q-negative').value) || 0, questions: [...appState.examDraft] };
+                if(editId) { const idx = appState.exams.findIndex(x => x.id === parseInt(editId)); appState.exams[idx] = examData; } 
+                else { appState.exams.push(examData); }
+                clearExamForm(); saveData(); renderTeacherExamList(); showToast("Published!");
+            }
+        }
+
+        function clearExamForm() {
+            document.getElementById('editing-exam-id').value = ""; document.getElementById('q-title').value = "";
+            appState.examDraft = []; renderDraft();
+            document.getElementById('publish-btn').innerText = "পরীক্ষাটি পাবলিশ করুন";
+            document.getElementById('cancel-edit-btn').classList.add('hidden');
+        }
+
+        function renderTeacherExamList() {
+            const searchTerm = document.getElementById('teacher-exam-search').value.toLowerCase();
+            const myExams = appState.exams.filter(e => e.teacherSub === appState.currentTeacherSub && e.title.toLowerCase().includes(searchTerm));
+            document.getElementById('teacher-exam-list').innerHTML = myExams.map(e => `
+                <div class="p-3 bg-blue-50 border rounded-xl flex justify-between items-center text-xs"><span>${e.title}</span><button onclick="appState.exams=appState.exams.filter(x=>x.id!==${e.id});saveData();renderTeacherExamList()" class="text-red-500">Delete</button></div>`).join('');
+        }
+
+        function updateLiveLink() {
+            const c = document.getElementById('live-course-select').value, l = document.getElementById('live-link').value;
+            if(l) { appState.liveLinks[c] = l; saveData(); showToast("Link Updated!"); }
+        }
+        function deleteLiveLink() { const c = document.getElementById('live-course-select').value; delete appState.liveLinks[c]; saveData(); showToast("Link Deleted!"); }
+
+        function postNotice() { 
+            const m = document.getElementById('notice-msg').value, type = document.getElementById('notice-type').value, target = document.getElementById('notice-target-course').value; 
+            if(m) { 
+                appState.notices.unshift({ type: type, targetCourse: target, msg: m, id: Date.now() }); 
+                saveData(); renderTeacherNoticeList(); document.getElementById('notice-msg').value = ''; showToast("নোটিশ পোস্ট হয়েছে!"); 
+            } 
+        }
+        function renderTeacherNoticeList() {
+            document.getElementById('teacher-notice-list').innerHTML = appState.notices.map((n, i) => `
+                <div class="flex justify-between items-center p-2 bg-slate-50 rounded-lg">
+                    <span><b class="text-[10px] uppercase text-blue-600">${n.type}</b>: ${n.msg}</span>
+                    <button onclick="appState.notices.splice(${i},1);saveData();renderTeacherNoticeList()" class="text-red-500">Del</button>
+                </div>`).join('');
+        }
+
+        function renderTeacherResults() {
+            let html = "";
+            const myCourses = appState.courses.filter(c => c.teacher === appState.currentTeacherSub);
+            
+            myCourses.forEach((c, idx) => {
+                const courseExams = appState.exams.filter(e => e.type === 'paid' && e.targetCourse === c.title).map(e => e.title);
+                const courseResults = (appState.results || []).filter(r => courseExams.includes(r.exam));
+                
+                html += `
+                    <div class="mb-2">
+                        <button onclick="toggleAccordion('tea-res-acc-${idx}')" class="w-full flex justify-between items-center bg-blue-50 p-4 rounded-xl font-bold text-blue-800 border border-blue-100">
+                            <span>📊 ${c.title} (${courseResults.length})</span>
+                            <span id="tea-res-acc-${idx}-icon">▼</span>
+                        </button>
+                        <div id="tea-res-acc-${idx}" class="accordion-content space-y-2 mt-2">
+                            ${courseResults.map(r => `<div class="p-2 bg-white border rounded-xl flex justify-between items-center text-[11px] shadow-sm"><span><b>${r.name}</b> - ${r.exam} (${r.date})</span><div class="flex items-center gap-2"><b class="text-blue-600">${r.score}</b><button onclick="teacherDeleteResult('${r.id || (r.date + r.phone)}')" class="text-red-500">Hide</button></div></div>`).join('') || '<p class="text-[11px] italic p-2 text-slate-400">No results yet</p>'}
+                        </div>
+                    </div>`;
+            });
+
+            const freeExams = appState.exams.filter(e => e.type === 'free' && e.teacherSub === appState.currentTeacherSub).map(e => e.title);
+            const freeResults = (appState.results || []).filter(r => freeExams.includes(r.exam));
+            
+            if(freeResults.length > 0) {
+                html += `
+                <div class="mb-2 mt-4">
+                    <button onclick="toggleAccordion('tea-free-res-acc')" class="w-full flex justify-between items-center bg-green-50 p-4 rounded-xl font-bold text-green-800 border border-green-100">
+                        <span>🆓 ফ্রি এক্সাম ফলাফল (${freeResults.length})</span>
+                        <span id="tea-free-res-acc-icon">▼</span>
+                    </button>
+                    <div id="tea-free-res-acc" class="accordion-content space-y-2 mt-2">
+                        ${freeResults.map(r => `<div class="p-2 bg-white border rounded-xl flex justify-between items-center text-[11px] shadow-sm"><span><b>${r.name}</b> - ${r.exam} (${r.date})</span><div class="flex items-center gap-2"><b class="text-green-600 font-bold">${r.score}</b><button onclick="teacherDeleteResult('${r.id || (r.date + r.phone)}')" class="text-red-500">Hide</button></div></div>`).join('')}
+                    </div>
+                </div>`;
+            }
+
+            document.getElementById('teacher-results-list').innerHTML = html || '<p class="text-xs italic text-slate-400">No data found</p>';
+        }
+
+        function preStartExam(id) { appState.pendingExamId = id; navigate('student-info'); }
+
+        function validateAndStartExam() { 
+            const n = document.getElementById('exam-user-name').value, p = document.getElementById('exam-user-phone').value, c = document.getElementById('exam-user-college').value;
+            if(n && p && c) { 
+                if(appState.examHistory[p + "_" + appState.pendingExamId]) { alert("আপনি এই পরীক্ষায় ইতিপূ্র্বে অংশগ্রহণ করেছেন!"); return; }
+                appState.tempStudent = {name:n, college:c, phone:p}; 
+                startExam(appState.pendingExamId); 
+            } else alert("সবগুলো ঘর পূরণ করুন");
+        }
+
+        function startExam(id) {
+            const ex = appState.exams.find(x => x.id === id); if(!ex) return;
+            appState.examHistory[appState.tempStudent.phone + "_" + id] = true;
+            appState.activeExam = ex; navigate('exam');
+            document.getElementById('active-exam-title').innerText = ex.title;
+            document.getElementById('quiz-flow').innerHTML = ex.questions.map((q, i) => `<div class="bg-white p-6 rounded-3xl shadow-sm"><p class="font-bold mb-4">${i+1}. ${q.q}</p><div class="grid gap-2">${q.a.map((opt, oi) => `<label class="flex items-center gap-3 p-4 border rounded-2xl cursor-pointer"><input type="radio" name="q${i}" value="${oi}"> ${opt}</label>`).join('')}</div></div>`).join('');
+            
+            triggerMathJax();
+
+            let t = ex.time * 60; 
+            if(appState.examInterval) clearInterval(appState.examInterval);
+            appState.examInterval = setInterval(() => { 
+                document.getElementById('timer').innerText = `${Math.floor(t/60)}:${(t%60).toString().padStart(2,'0')}`; 
+                if(t-- <= 0) finalizeExam(); 
+            }, 1000);
+        }
+
+        async function finalizeExam() {
+            const btn = document.getElementById('exam-submit-btn');
+            btn.disabled = true; btn.innerText = "সংরক্ষণ হচ্ছে...";
+            clearInterval(appState.examInterval);
+            let score = 0, correct = 0, wrong = 0, skip = 0, rv = ""; const ex = appState.activeExam;
+            ex.questions.forEach((q, i) => {
+                const sel = document.querySelector(`input[name="q${i}"]:checked`);
+                const uAns = sel ? parseInt(sel.value) : -1;
+                if(uAns === -1) skip++;
+                else if(uAns === q.c) { score += ex.marksPerQ; correct++; }
+                else { score -= (ex.negativeMark || 0); wrong++; }
+                rv += `<div class="p-3 border rounded-xl ${uAns===q.c?'bg-green-50':'bg-red-50'} text-xs"><p class="font-bold">${i+1}. ${q.q}</p><p>সঠিক: ${q.a[q.c]}</p></div>`;
+            });
+            const finalRes = { 
+                id: Date.now(), 
+                teacherSub: ex.teacherSub, 
+                exam: ex.title, 
+                name: appState.tempStudent.name, 
+                phone: appState.tempStudent.phone, 
+                college: appState.tempStudent.college, 
+                score: score.toFixed(2), 
+                date: new Date().toLocaleString() 
+            };
+            if(!appState.results) appState.results = [];
+            appState.results.push(finalRes); appState.lastResult = finalRes; saveData();
+            await syncToSheet(finalRes);
+            document.getElementById('res-total').innerText = finalRes.score;
+            document.getElementById('res-stats').innerHTML = `<div class="bg-green-100 p-2 rounded">Correct: ${correct}</div><div class="bg-red-100 p-2 rounded">Wrong: ${wrong}</div><div class="bg-slate-100 p-2 rounded">Skip: ${skip}</div>`;
+            document.getElementById('review-list').innerHTML = rv; btn.disabled = false; btn.innerText = "সাবমিট করুন"; navigate('result');
+            
+            triggerMathJax();
+        }
+
+        function downloadCertificate() {
+            const res = appState.lastResult; document.getElementById('cert-name').innerText = res.name; document.getElementById('cert-college').innerText = res.college;
+            document.getElementById('cert-exam').innerText = res.exam; document.getElementById('cert-score').innerText = "Score: " + res.score;
+            html2canvas(document.getElementById('certificate-overlay'), { scale: 2 }).then(canvas => {
+                const pdf = new jspdf.jsPDF('l', 'mm', 'a4'); pdf.addImage(canvas.toDataURL('image/png'), 'PNG', 0, 0, 297, 210); pdf.save(`${res.name}_Cert.pdf`);
+            });
+        }
+        function openLesson(id) { const c = appState.courses.find(x => x.id == id); document.getElementById('lesson-title').innerText = c.title; document.getElementById('lesson-content').innerText = c.lessonData || "No syllabus"; document.getElementById('lesson-modal').classList.remove('hidden'); }
+        function closeLesson() { document.getElementById('lesson-modal').classList.add('hidden'); }
+        
+        renderHome();
+        loadSheetData();
+    </script>
+</body>
+</html>
